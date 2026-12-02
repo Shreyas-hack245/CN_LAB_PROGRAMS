@@ -3,28 +3,43 @@ import java.net.*;
 
 public class server {
     public static void main(String[] args) throws Exception {
-        ServerSocket ss = new ServerSocket(4000);
-        System.out.println("Server ready");
+        ServerSocket sersock = new ServerSocket(4000);
+        System.out.println("Server ready for connection");
 
-        Socket s = ss.accept();
+        Socket sock = sersock.accept();
+        System.out.println("Connection is successful and waiting for chatting");
 
-        BufferedReader br = new BufferedReader(
-            new InputStreamReader(s.getInputStream()));
+        InputStream istream = sock.getInputStream();
+        BufferedReader fileRead =
+            new BufferedReader(new InputStreamReader(istream));
 
-        String fname = br.readLine();
+        String fname = fileRead.readLine();
 
-        BufferedReader fr = new BufferedReader(
-            new FileReader(fname));
+        OutputStream ostream = sock.getOutputStream();
+        PrintWriter pwrite = new PrintWriter(ostream, true);
 
-        PrintWriter pw = new PrintWriter(
-            s.getOutputStream(), true);
+        // Check whether the file exists
+        File file = new File(fname);
 
-        String str;
-        while ((str = fr.readLine()) != null) {
-            pw.println(str);
+        if (file.exists()) {
+            BufferedReader ContentRead =
+                new BufferedReader(new FileReader(file));
+
+            String str;
+            while ((str = ContentRead.readLine()) != null) {
+                pwrite.println(str);
+            }
+
+            ContentRead.close();
+            System.out.println("File sent successfully.");
+        } else {
+            pwrite.println("ERROR: File does not exist.");
+            System.out.println("File not found: " + fname);
         }
 
-        s.close();
-        ss.close();
+        sock.close();
+        sersock.close();
+        pwrite.close();
+        fileRead.close();
     }
 }

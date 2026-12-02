@@ -3,25 +3,32 @@ import java.net.*;
 
 public class client {
     public static void main(String[] args) throws Exception {
-        Socket s = new Socket("127.0.0.1", 4000);
+        Socket sock = new Socket("127.0.0.1", 4000);
 
-        BufferedReader key = new BufferedReader(
-            new InputStreamReader(System.in));
+        System.out.println("Enter the filename");
 
-        System.out.println("Enter filename:");
-        String fname = key.readLine();
+        BufferedReader keyRead =
+            new BufferedReader(new InputStreamReader(System.in));
 
-        PrintWriter pw = new PrintWriter(s.getOutputStream(), true);
-        pw.println(fname);
+        String fname = keyRead.readLine();
 
-        BufferedReader br = new BufferedReader(
-            new InputStreamReader(s.getInputStream()));
+        OutputStream ostream = sock.getOutputStream();
+        PrintWriter pwrite = new PrintWriter(ostream, true);
+
+        pwrite.println(fname);
+
+        InputStream istream = sock.getInputStream();
+
+        BufferedReader socketRead =
+            new BufferedReader(new InputStreamReader(istream));
 
         String str;
-        while ((str = br.readLine()) != null) {
+        while ((str = socketRead.readLine()) != null) {
             System.out.println(str);
         }
 
-        s.close();
+        pwrite.close();
+        socketRead.close();
+        keyRead.close();
     }
 }
